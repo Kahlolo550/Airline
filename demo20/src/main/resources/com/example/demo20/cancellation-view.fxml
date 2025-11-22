@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<GridPane alignment="CENTER" hgap="15" vgap="15" styleClass="card-pane" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo20.CancellationController">
+    <Label text="Cancellation" styleClass="header-label" GridPane.columnSpan="2"/>
+    <Label text="PNR / ID:" GridPane.rowIndex="1"/>
+    <TextField fx:id="txtPnr" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    <Button text="Search" onAction="#onSearch" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+    <Label text="Name:" GridPane.rowIndex="2"/><Label fx:id="lblName" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    <Label text="Date:" GridPane.rowIndex="3"/><Label fx:id="lblDate" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    <Button fx:id="btnCancel" text="Cancel Ticket" onAction="#onCancelTicket" disable="true" styleClass="button, danger-button" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+    <Label fx:id="lblStatus" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+</GridPane>

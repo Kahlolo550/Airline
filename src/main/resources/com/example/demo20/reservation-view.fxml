@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox fx:controller="com.example.demo20.ReservationController" alignment="TOP_CENTER" spacing="10.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+    <Label text="✈️ Flight Reservation System" textFill="#2a6699">
+        <font>
+            <Font name="System Bold" size="20.0" />
+        </font>
+    </Label>
+
+    <HBox spacing="10.0">
+        <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+            <TitledPane animated="false" text="👤 Customer Details">
+                <VBox spacing="8.0">
+                    <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                    </padding>
+                    <GridPane hgap="10.0" vgap="10.0">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="30.0" prefWidth="100.0" />
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" percentWidth="70.0" prefWidth="100.0" />
+                        </columnConstraints>
+                        <Label text="Full Name:" />
+                        <TextField fx:id="txtName" promptText="Enter full name" GridPane.columnIndex="1" />
+                        <Label text="Father's Name:" GridPane.rowIndex="1" />
+                        <TextField fx:id="txtFather" promptText="Enter father's name" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label text="D.O.B.:" GridPane.rowIndex="2" />
+                        <DatePicker fx:id="dpDob" promptText="Select Date of Birth" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label text="Gender:" GridPane.rowIndex="3" />
+                        <HBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                            <RadioButton fx:id="rbMale" text="Male" />
+                            <RadioButton fx:id="rbFemale" text="Female" />
+                        </HBox>
+                        <Label text="Phone No.:" GridPane.rowIndex="4" />
+                        <TextField fx:id="txtPhone" promptText="8-digit number" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <Label text="Profession:" GridPane.rowIndex="5" />
+                        <TextField fx:id="txtProfession" promptText="Enter profession" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                        <Label text="Security Q/A:" GridPane.rowIndex="6" />
+                        <TextField fx:id="txtSecurity" promptText="Answer for security check" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                    </GridPane>
+                    <Label text="Address:" />
+                    <TextArea fx:id="txtAddress" prefHeight="70.0" promptText="Enter full address" />
+                </VBox>
+            </TitledPane>
+
+            <TitledPane animated="false" text="📅 Travel Date &amp; Concession">
+                <VBox spacing="8.0">
+                    <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                    </padding>
+                    <GridPane hgap="10.0" vgap="10.0">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="120.0" />
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="150.0" />
+                        </columnConstraints>
+                        <Label text="Travel Date:" />
+                        <DatePicker fx:id="dpTravelDate" promptText="Select travel date" GridPane.columnIndex="1" />
+                        <Label text="Concession:" GridPane.rowIndex="1" />
+                        <ComboBox fx:id="cmbConcession" promptText="Select Concession" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    </GridPane>
+                </VBox>
+            </TitledPane>
+        </VBox>
+
+        <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+            <TitledPane fx:id="flightSelectionPane" animated="false" text="✈️ Select Flight &amp; Class" managed="false" visible="false">
+                <VBox spacing="8.0">
+                    <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                    </padding>
+                    <GridPane hgap="10.0" vgap="10.0">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="120.0" />
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="150.0" />
+                        </columnConstraints>
+
+                        <Label text="Travel Class:" />
+                        <HBox spacing="10.0" GridPane.columnIndex="1">
+                            <RadioButton fx:id="rbEconomy" text="Economy" />
+                            <RadioButton fx:id="rbBusiness" text="Business" />
+                        </HBox>
+
+                        <Label text="Flight Code:" GridPane.rowIndex="1" />
+                        <ComboBox fx:id="cmbFlightCode" promptText="Select Available Flight" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                        <Label text="Window Seat:" GridPane.rowIndex="2" />
+                        <CheckBox fx:id="chkWindow" text="Yes (R50 extra)" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    </GridPane>
+                </VBox>
+            </TitledPane>
+
+            <TitledPane animated="false" text="💲 Booking Summary">
+                <VBox spacing="8.0">
+                    <padding>
+                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                    </padding>
+                    <Label fx:id="lblFare" text="Total Fare: M 0.00">
+                        <font>
+                            <Font name="System Bold" size="18.0" />
+                        </font>
+                    </Label>
+                    <Button fx:id="btnBook" onAction="#onBookTicket" prefWidth="200.0" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" text="Book Ticket" />
+                    <ProgressBar fx:id="progressBar" prefWidth="200.0" progress="0.0" />
+                    <Label fx:id="lblStatus" wrapText="true" minHeight="30.0">
+                        <font>
+                            <Font name="System Bold" size="12.0" />
+                        </font>
+                    </Label>
+                </VBox>
+            </TitledPane>
+        </VBox>
+    </HBox>
+</VBox>

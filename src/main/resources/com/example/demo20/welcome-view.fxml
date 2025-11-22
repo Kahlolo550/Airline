@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.geometry.Insets?>
+<?import javafx.geometry.Pos?>
+
+<VBox alignment="CENTER" spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <padding><Insets top="50" right="50" bottom="50" left="50"/></padding>
+    <Label text="Welcome to the Airline Reservation System" style="-fx-font-size: 24pt; -fx-font-weight: bold;"/>
+    <Label text="Please use the File menu above to start a new reservation." style="-fx-font-size: 14pt;"/>
+</VBox>

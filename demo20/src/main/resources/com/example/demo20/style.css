@@ -1,0 +1,300 @@
+/* ==================================================================
+   AIRLINE ULTRA PRO MAX THEME
+   Design System: Dynamic Motion, Deep Shadows, Electric Gradients
+   ================================================================== */
+
+/* --- 1. GLOBAL & ROOT --- */
+.root {
+    /* A subtle, premium backdrop suggesting a horizon */
+    -fx-background-color: linear-gradient(to bottom, #ebf4f8 0%, #dae2e6 100%);
+    -fx-font-family: "Segoe UI Semibold", "Helvetica Neue", sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: #2d3436;
+}
+
+/* Global transition for smooth animations on almost everything */
+.button, .text-field, .text-area, .combo-box, .flight-card, .menu-item {
+    -fx-transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+
+/* --- 2. MENU BAR & NAVIGATION --- */
+.menu-bar {
+    -fx-background-color: linear-gradient(to right, #ffffff, #f8f9fa);
+    -fx-padding: 8px 15px;
+    /* A crisp, modern shadow underneath */
+    -fx-effect: dropshadow(gaussian, rgba(0, 40, 100, 0.1), 15, 0, 0, 4);
+    -fx-border-color: transparent transparent rgba(0,0,0,0.05) transparent;
+}
+
+.menu-bar .label {
+    -fx-font-weight: 700;
+    -fx-text-fill: #535c68;
+    -fx-padding: 5px 12px;
+    -fx-background-radius: 6px;
+}
+
+.menu .label:hover {
+     -fx-background-color: rgba(79, 172, 254, 0.1); /* Subtle blue tint on hover */
+}
+
+.menu-item {
+    -fx-background-color: white;
+    -fx-padding: 8px 12px;
+}
+
+.menu-item:hover {
+    /* Electric blue gradient hover for menu items */
+    -fx-background-color: linear-gradient(to right, #4facfe, #00f2fe);
+}
+
+.menu-item:hover .label {
+    -fx-text-fill: white;
+}
+
+
+/* --- 3. TYPOGRAPHY --- */
+.header-label {
+    -fx-font-size: 28px;
+    -fx-font-weight: 900;
+    /* Dynamic gradient text fill */
+    -fx-text-fill: linear-gradient(to right, #0984e3, #00cec9);
+    -fx-effect: dropshadow(gaussian, rgba(255,255,255,0.8), 0, 0, 1, 1); /* Subtle glow for readability */
+    -fx-padding: 0 0 25px 0;
+}
+
+.label {
+    -fx-text-fill: #34495e;
+    -fx-font-weight: 600;
+}
+
+
+/* --- 4. INPUT FIELDS (Forms) --- */
+.text-field, .text-area, .date-picker .text-field, .combo-box {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10;
+    -fx-border-color: #dcede6;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5px;
+    -fx-padding: 12px;
+    -fx-font-size: 13px;
+    /* Soft inner shadow for depth */
+    -fx-effect: inner-shadow(gaussian, rgba(0,0,0,0.03), 5, 0, 0, 1);
+}
+
+.text-field:hover, .text-area:hover, .combo-box:hover {
+     -fx-border-color: #a7bed3;
+     -fx-background-color: #fafbff;
+}
+
+.text-field:focused, .text-area:focused, .combo-box:focused {
+    /* Electric blue border and glow on focus */
+    -fx-border-color: #4facfe;
+    -fx-background-color: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(79, 172, 254, 0.4), 12, 0, 0, 2);
+}
+
+
+/* --- 5. CARDS (Containers) --- */
+.card-pane {
+    -fx-background-color: rgba(255, 255, 255, 0.95); /* Slightly translucent */
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    /* Deep, layered shadow for a high-end "floating" effect */
+    -fx-effect: dropshadow(three-pass-box, rgba(10, 60, 120, 0.15), 40, 0, 0, 15);
+    -fx-padding: 45px;
+}
+
+
+/* --- 6. BUTTONS (High Impact & Animation) --- */
+.button {
+    /* Modern diagonal electric gradient */
+    -fx-background-color: linear-gradient(to bottom right, #4facfe 0%, #00f2fe 100%);
+    -fx-text-fill: white;
+    -fx-font-weight: 800;
+    -fx-font-size: 15px;
+    -fx-background-radius: 35px; /* Full pill shape */
+    -fx-border-radius: 35px;
+    -fx-cursor: hand;
+    -fx-padding: 14px 35px;
+    /* Layered shadow for 3D pop */
+    -fx-effect: dropshadow(gaussian, rgba(79, 172, 254, 0.5), 12, 0, 0, 6);
+}
+
+/* Animation: Lift and brighten on hover */
+.button:hover {
+    -fx-scale-x: 1.04;
+    -fx-scale-y: 1.04;
+    -fx-translate-y: -3px; /* Physical lift */
+    /* Slightly brighter gradient on hover */
+    -fx-background-color: linear-gradient(to bottom right, #5ab3ff 0%, #33f7ff 100%);
+    /* Shadow gets deeper and softer as it lifts */
+    -fx-effect: dropshadow(gaussian, rgba(79, 172, 254, 0.6), 20, 0, 0, 10);
+}
+
+.button:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+    -fx-translate-y: 1px;
+    -fx-background-color: #0652dd;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);
+}
+
+/* Danger Button (Red Gradient) */
+.danger-button {
+    -fx-background-color: linear-gradient(to bottom right, #ff6b6b, #ee5253);
+    -fx-effect: dropshadow(gaussian, rgba(238, 82, 83, 0.5), 12, 0, 0, 6);
+}
+
+.danger-button:hover {
+    -fx-background-color: linear-gradient(to bottom right, #ff8787, #ff6b6b);
+     -fx-effect: dropshadow(gaussian, rgba(238, 82, 83, 0.6), 20, 0, 0, 10);
+}
+
+
+/* --- 7. FLIGHT DIRECTORY CARDS (Interactive List) --- */
+.flight-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    /* Thick gradient left border */
+    -fx-border-color: transparent transparent transparent linear-gradient(to bottom, #4facfe, #00f2fe);
+    -fx-border-width: 0 0 0 8px;
+    -fx-padding: 22px;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3436;
+    -fx-effect: dropshadow(gaussian, rgba(10, 30, 50, 0.08), 8, 0, 2, 3);
+    -fx-cursor: hand;
+}
+
+/* Animation: Significant lift and shift right on hover */
+.flight-card:hover {
+    -fx-background-color: #f8fbff; /* Very faint blue tint */
+    -fx-translate-x: 8px;
+    -fx-translate-y: -4px;
+    /* Deep shadow on hover */
+    -fx-effect: dropshadow(gaussian, rgba(10, 60, 120, 0.15), 20, 0, 5, 10);
+}
+
+
+/* --- 8. STATUS MESSAGES & PROGRESS --- */
+/* Make error text pop */
+.label[style*="red"] {
+     -fx-text-fill: #d63031 !important;
+     -fx-font-size: 13px;
+     -fx-padding: 5px;
+     -fx-background-color: rgba(214, 48, 49, 0.1);
+     -fx-background-radius: 5;
+}
+
+/* Make success/fare text pop */
+.label[style*="green"] {
+     -fx-text-fill: #00b894 !important;
+     -fx-font-size: 16px;
+     -fx-effect: dropshadow(gaussian, rgba(0, 184, 148, 0.3), 8, 0, 0, 2);
+}
+
+.progress-bar .track {
+    -fx-background-color: #ecf0f1;
+    -fx-background-radius: 10px;
+    -fx-effect: inner-shadow(gaussian, rgba(0,0,0,0.05), 5, 0, 0, 2);
+}
+
+.progress-bar .bar {
+    /* Electric gradient for progress */
+    -fx-background-color: linear-gradient(to right, #4facfe, #00f2fe);
+    -fx-background-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 242, 254, 0.6), 12, 0, 0, 0);
+}
+
+
+/* --- 9. CLEANUP --- */
+.scroll-pane, .scroll-pane .viewport, .split-pane, .list-view {
+    -fx-background-color: transparent;
+}
+
+/* ==================================================================
+   10. DASHBOARD NAVIGATION CARDS (Added for Main View)
+   ================================================================== */
+
+.dashboard-card {
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-padding: 25px;
+    -fx-min-width: 280px;
+    -fx-min-height: 200px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 15, 0, 0, 5);
+    -fx-content-display: GRAPHIC_ONLY; /* Hides standard button text, shows custom VBox */
+}
+
+/* Hover Animation: Lift up */
+.dashboard-card:hover {
+    -fx-translate-y: -8px;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 25, 0, 0, 10);
+}
+
+/* --- Color Variants --- */
+
+/* Blue Card (Reservation) */
+.card-blue {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff 0%, #f0f8ff 100%);
+    -fx-border-color: transparent transparent transparent #4facfe;
+    -fx-border-width: 0 0 0 6px;
+}
+.card-blue:hover {
+    -fx-background-color: linear-gradient(to bottom right, #4facfe, #00f2fe);
+}
+
+/* Purple Card (Flights) */
+.card-purple {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff 0%, #f3e5f5 100%);
+    -fx-border-color: transparent transparent transparent #c471ed;
+    -fx-border-width: 0 0 0 6px;
+}
+.card-purple:hover {
+    -fx-background-color: linear-gradient(to bottom right, #c471ed, #f64f59);
+}
+
+/* Red Card (Cancellation) */
+.card-red {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff 0%, #fff0f0 100%);
+    -fx-border-color: transparent transparent transparent #ff6b6b;
+    -fx-border-width: 0 0 0 6px;
+}
+.card-red:hover {
+    -fx-background-color: linear-gradient(to bottom right, #ff6b6b, #ee5253);
+}
+
+
+/* --- Typography Inside Cards --- */
+
+.dashboard-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #2d3436;
+}
+
+.dashboard-desc {
+    -fx-font-size: 13px;
+    -fx-text-fill: #636e72;
+    -fx-line-spacing: 4px;
+}
+
+.dashboard-link {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0984e3;
+    -fx-padding: 10px 0 0 0;
+}
+
+/* Change text color to white on hover */
+.dashboard-card:hover .dashboard-title,
+.dashboard-card:hover .dashboard-desc,
+.dashboard-card:hover .dashboard-link {
+    -fx-text-fill: white;
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo20.ReservationController">
+    <content>
+        <GridPane alignment="CENTER" hgap="15" vgap="15" styleClass="card-pane">
+            <Label text="Flight Reservation" styleClass="header-label" GridPane.columnSpan="2"/>
+            <Label text="Name:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtName" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="Phone:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPhone" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <Label text="Father Name:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtFather" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <Label text="Address:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <TextArea fx:id="txtAddress" prefRowCount="2" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <Label text="Date:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <DatePicker fx:id="dpTravelDate" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+            <HBox spacing="10" GridPane.rowIndex="6" GridPane.columnIndex="1">
+                <RadioButton fx:id="rbEconomy" text="Economy" selected="true"/>
+                <RadioButton fx:id="rbBusiness" text="Business"/>
+            </HBox>
+            <ComboBox fx:id="cmbConcession" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+            <Button fx:id="btnBook" text="Book Ticket" onAction="#onBookTicket" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+            <ProgressBar fx:id="progressBar" prefWidth="200" progress="0.0" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+            <Label fx:id="lblFare" text="" style="-fx-font-weight:bold; -fx-text-fill:green;" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+            <Label fx:id="lblStatus" text="" style="-fx-text-fill:red;" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+        </GridPane>
+    </content>
+</ScrollPane>

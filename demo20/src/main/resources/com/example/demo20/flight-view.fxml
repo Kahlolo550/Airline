@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="20" alignment="TOP_CENTER" style="-fx-padding:20;" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo20.FlightController">
+    <Label text="Flight Directory" styleClass="header-label"/>
+    <ScrollPane fitToWidth="true" prefHeight="400">
+        <VBox fx:id="flightListContainer" spacing="10" style="-fx-padding:10;"/>
+    </ScrollPane>
+    <Pagination fx:id="pagination" maxPageIndicatorCount="5"/>
+</VBox>
