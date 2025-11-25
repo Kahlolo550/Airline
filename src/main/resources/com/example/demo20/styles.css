@@ -47,16 +47,39 @@
     -fx-text-fill: #008cba; /* A slightly lighter, vibrant blue */
 }
 
-/* Status/Error Labels */
+/* --- ENHANCED STATUS COLORS --- */
+
+/* Default status label (e.g., loading or neutral messages) */
 #lblStatus {
-    -fx-text-fill: #e53935; /* Brighter red for errors */
-    -fx-font-weight: bold;
+    -fx-text-fill: #5a5a5a; /* Neutral dark gray default */
+    -fx-font-weight: normal;
 }
 
-/* Fare Display */
-#lblFare {
-    -fx-text-fill: #2e7d32; /* Deep green for success/money */
-    -fx-font-size: 22pt;
+/* Success Messages (Used for successful transactions/completions) */
+.status-success {
+    -fx-text-fill: #2e7d32; /* Deep Green (Primary Success Color) */
+    -fx-font-weight: bold;
+    -fx-font-size: 12pt;
+}
+
+/* Error Messages (Used for failed transactions/critical issues) */
+.status-error {
+    -fx-text-fill: #c62828; /* Strong Red (Primary Error Color) */
+    -fx-font-weight: bold;
+    -fx-font-size: 12pt;
+}
+
+/* Warning Messages (Used for validation issues, missing data, non-critical alerts) */
+.status-warning {
+    -fx-text-fill: #f9a825; /* Vibrant Amber/Orange (Primary Warning Color) */
+    -fx-font-weight: bold;
+    -fx-font-size: 12pt;
+}
+
+/* Fare Display (Kept Green for consistency with financial success) */
+#lblFare, #lblRefundAmount {
+    -fx-text-fill: #2e7d32;
+    -fx-font-size: 20pt; /* Slightly reduced font size for layout flexibility */
     -fx-font-weight: bold;
 }
 
@@ -112,8 +135,9 @@
 
 /* --- 5. BUTTONS --- */
 
+/* Default button style (Primary Action Watery Blue) */
 .button {
-    -fx-background-color: #008cba; /* Primary Action Watery Blue */
+    -fx-background-color: #008cba;
     -fx-text-fill: white;
     -fx-font-weight: bold;
     -fx-padding: 10px 20px;
@@ -124,24 +148,32 @@
     -fx-transition: -fx-background-color 0.2s, -fx-effect 0.2s; /* Smooth transitions */
 }
 
+/* Button hover state */
 .button:hover {
     -fx-background-color: #006b8e; /* Slightly darker blue on hover */
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 15, 0.15, 0, 3);
 }
 
+/* Button pressed state */
 .button:pressed {
     -fx-background-color: #005a78; /* Even darker blue on press */
     -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0.0, 0, 0);
 }
 
-/* Specific button styles */
-
-/* Green Confirmation Button */
-#btnBook {
+/* Green Confirmation Button (Book Ticket / Confirm Cancellation) */
+#btnBook, .button-confirm {
     -fx-background-color: #4caf50; /* Fresh green */
 }
-#btnBook:hover {
+#btnBook:hover, .button-confirm:hover {
     -fx-background-color: #388e3c;
+}
+
+/* Orange Calculation Button (Calculate Cancellation) */
+.button-calculate {
+    -fx-background-color: #ff9800;
+}
+.button-calculate:hover {
+    -fx-background-color: #fb8c00;
 }
 
 /* Red Cancellation Button */
@@ -152,31 +184,50 @@
     -fx-background-color: #d32f2f;
 }
 
-/* --- 6. MENU BAR (NAVIGATION) --- */
+/* --- 6. TABLEVIEW (Cancellation Lookup) --- */
 
-.menu-bar {
-    -fx-background-color: #d1ecf1; /* Light teal for menu bar */
-    -fx-border-color: rgba(0, 150, 200, 0.2);
-    -fx-border-width: 0 0 1px 0;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0.0, 0, 2);
-}
-
-.menu .label {
-    -fx-text-fill: #333333;
+.table-view {
+    -fx-background-color: transparent;
+    -fx-border-color: #a7d9f7;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 1px;
 }
 
-.menu-item {
-    -fx-background-color: rgba(255, 255, 255, 0.9); /* Almost white for menu items */
+/* Table header background */
+.table-view .column-header-background {
+    -fx-background-color: #e0f2f7; /* Light blue header background */
+    -fx-background-radius: 7px 7px 0 0;
 }
-.menu-item:hover {
-    -fx-background-color: #e0f2f7; /* Soft blue on hover */
+
+/* Table header text */
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-font-weight: bold;
+    -fx-text-fill: #007bb6;
 }
-.menu-item .label {
-    -fx-text-fill: #333333;
+
+/* Table row cell styling */
+.table-row-cell {
+    -fx-background-color: -fx-box-border, white;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 0.0em; /* removes vertical padding */
+}
+
+/* Odd table rows for stripe effect */
+.table-row-cell:odd {
+    -fx-background-color: -fx-box-border, #f4fcff; /* Very light alternate row */
+}
+
+/* Selected table row highlight */
+.table-row-cell:selected {
+    -fx-background-color: #b3e5fc; /* Light blue selection highlight */
+    -fx-text-fill: #007bb6;
 }
 
 /* --- 7. PROGRESS BAR & PAGINATION --- */
 
+/* Progress bar track */
 .progress-bar .track {
     -fx-background-color: #e0f7fa; /* Very light blue track */
     -fx-background-radius: 5;
@@ -185,6 +236,7 @@
     -fx-border-width: 1px;
 }
 
+/* Progress bar fill */
 .progress-bar .bar {
     -fx-background-color: linear-gradient(to right, #00c6ff, #0072ff); /* Smooth blue gradient */
     -fx-background-radius: 5;
@@ -192,13 +244,15 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 114, 255, 0.4), 8, 0.2, 0, 0); /* Subtle glow */
 }
 
-/* Pagination Styling (Flight Directory) */
+/* Pagination container */
 .pagination {
     -fx-background-color: transparent;
 }
 .pagination .control-buttons-container {
     -fx-background-color: transparent;
 }
+
+/* Pagination buttons */
 .pagination .page-button {
     -fx-background-color: rgba(0, 150, 200, 0.2); /* Light translucent blue for page buttons */
     -fx-background-radius: 50%;
@@ -208,6 +262,8 @@
 .pagination .page-button:hover {
     -fx-background-color: rgba(0, 150, 200, 0.4);
 }
+
+/* Current page button */
 .pagination .page-button:current {
     -fx-background-color: #007bb6; /* Stronger blue for current page */
     -fx-text-fill: white;
@@ -225,10 +281,12 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 70, 100, 0.1), 10, 0.1, 0, 3); /* Soft shadow */
 }
 
+/* Flight card text */
 .flight-card .label {
     -fx-text-fill: #333;
 }
-.flight-card .label-title { /* For the flight name label within the card */
+/* Flight card title */
+.flight-card .label-title {
     -fx-font-weight: bold;
     -fx-font-size: 16pt;
     -fx-text-fill: #007bb6;

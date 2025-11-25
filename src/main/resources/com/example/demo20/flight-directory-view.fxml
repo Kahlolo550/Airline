@@ -4,11 +4,17 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Pagination?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.effect.DropShadow?>
 
-<AnchorPane xmlns="http://javafx.com/javafx/21"
+<AnchorPane stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.demo20.FlightDirectoryController">
-    <VBox spacing="15" AnchorPane.topAnchor="30.0" AnchorPane.rightAnchor="30.0" AnchorPane.bottomAnchor="30.0" AnchorPane.leftAnchor="30.0">
-        <Label text="Lesotho Airlines Flight Directory" styleClass="label-heading"/> <Label text="View available flights and seat information." styleClass="label-subheading"/> <Pagination fx:id="flightPagination" maxPageIndicatorCount="10" VBox.vgrow="ALWAYS"/>
+    <VBox spacing="15" AnchorPane.topAnchor="30.0" AnchorPane.rightAnchor="30.0" AnchorPane.bottomAnchor="30.0" AnchorPane.leftAnchor="30.0" styleClass="vbox">
+        <effect>
+            <DropShadow />
+        </effect>
+        <Label text="Lesotho Airlines Flight Directory" styleClass="title-label"/>
+        <Label text="View available flights and seat information." styleClass="status-label"/>
+        <Pagination fx:id="flightPagination" maxPageIndicatorCount="10" VBox.vgrow="ALWAYS"/>
     </VBox>
 </AnchorPane>

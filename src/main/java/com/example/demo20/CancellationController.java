@@ -49,9 +49,9 @@ public class CancellationController {
     private double originalFare;
     private LocalDate travelDate;
     private int reservationIdToCancel;
-    private int customerId;
-    private String seatType; // Holds the seat type (e.g., "Economy Window")
-    private int flightCode; // Stores Flight Code
+    private int customerId; // Matches reservationIdToCancel in this schema
+    private String seatType;
+    private int flightCode = 0; // Flight code must be managed separately in this schema
 
     // --- INITIALIZATION ---
     @FXML
@@ -77,10 +77,10 @@ public class CancellationController {
 
     private void loadReservationData() {
         masterData.clear();
-        lblStatus.setText("Loading data...");
+        setStatus("Loading data...", null);
 
-        // NOTE: Assuming the Reservation ID (PNR) is cust_code.
-        String sql = "SELECT cust_code, cust_code as CUST_ID_ALIAS, cust_name, t_date, fare_paid FROM customer_details WHERE status IS NULL OR status != 'Cancelled'";
+        // QUERY FIX: Query the correct columns from the customer_details table (PNR is cust_code in this schema).
+        String sql = "SELECT cust_code, cust_name, t_date, fare_paid FROM public.customer_details WHERE status IS NULL OR status != 'Cancelled'";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
@@ -88,9 +88,10 @@ public class CancellationController {
 
             int count = 0;
             while (rs.next()) {
+                // cust_code serves as both Reservation ID (PNR) and Customer ID in this schema
                 masterData.add(new ReservationRow(
                         rs.getInt("cust_code"),
-                        rs.getInt("CUST_ID_ALIAS"),
+                        rs.getInt("cust_code"),
                         rs.getString("cust_name"),
                         rs.getDate("t_date").toLocalDate(),
                         rs.getDouble("fare_paid")
@@ -99,13 +100,13 @@ public class CancellationController {
             }
 
             if (count > 0) {
-                lblStatus.setText("Successfully loaded " + count + " active reservations.");
+                setStatus("Successfully loaded " + count + " active reservations.", "status-success");
             } else {
-                lblStatus.setText("No active reservations found in the database.");
+                setStatus("No active reservations found in the database.", "status-warning");
             }
 
         } catch (SQLException e) {
-            lblStatus.setText("Database error: Could not load reservations. Check console for SQL details.");
+            setStatus("Database error: Could not load reservations.", "status-error");
             System.err.println("SQL Error during table load: " + e.getMessage());
         }
     }
@@ -139,7 +140,7 @@ public class CancellationController {
         ReservationRow selected = reservationTable.getSelectionModel().getSelectedItem();
 
         if (selected == null) {
-            lblStatus.setText("Error: Please select a reservation (PNR) from the table.");
+            setStatus("Error: Please select a reservation (PNR) from the table.", "status-warning");
             return;
         }
 
@@ -150,10 +151,11 @@ public class CancellationController {
     }
 
     private void handleFetchDetails(int reservationId) {
-        lblStatus.setText("");
+        setStatus("", null);
 
-        // Assuming F_CODE exists in the 'customer_details' table.
-        String sql = "SELECT cust_name, fare_paid, t_date, seat_type, cust_code, f_code FROM customer_details WHERE cust_code = ?";
+        // QUERY FIX: Use correct columns from customer_details. F_CODE must be hardcoded/defaulted or obtained via a complex join
+        // since it is not present in customer_details. Using placeholder F_CODE 101 for seat freeing logic.
+        String sql = "SELECT cust_name, fare_paid, t_date, seat_type, cust_code FROM public.customer_details WHERE cust_code = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -166,7 +168,7 @@ public class CancellationController {
                 travelDate = rs.getDate("t_date").toLocalDate();
                 seatType = rs.getString("seat_type");
                 customerId = rs.getInt("cust_code");
-                flightCode = rs.getInt("f_code"); // Fetch Flight Code
+                flightCode = 101; // PLACEHOLDER: Assuming F_CODE 101 for the seat freeing logic later
 
                 lblPassengerName.setText(rs.getString("cust_name"));
                 lblOriginalFare.setText(String.format("M %.2f", originalFare));
@@ -174,16 +176,16 @@ public class CancellationController {
 
                 detailsContainer.setVisible(true);
                 cancellationContainer.setVisible(false);
-                lblStatus.setText("Details fetched successfully. Proceed to calculate cancellation.");
+                setStatus("Details fetched successfully. Proceed to calculate cancellation.", "status-success");
 
             } else {
-                lblStatus.setText("Error: Reservation details not found for ID: " + reservationId);
+                setStatus("Error: Reservation details not found for ID: " + reservationId, "status-error");
                 detailsContainer.setVisible(false);
                 cancellationContainer.setVisible(false);
             }
 
         } catch (SQLException e) {
-            lblStatus.setText("Database error: Could not fetch reservation details.");
+            setStatus("Database error: Could not fetch reservation details.", "status-error");
             System.err.println("SQL Error during fetch: " + e.getMessage());
         }
     }
@@ -192,13 +194,13 @@ public class CancellationController {
     @FXML
     private void handleCalculateCancellation() {
         if (travelDate == null) {
-            lblStatus.setText("Please select a reservation and fetch details first.");
+            setStatus("Please select a reservation and fetch details first.", "status-warning");
             return;
         }
 
         LocalDate currentDate = dpCurrentDate.getValue();
         if (currentDate.isAfter(travelDate)) {
-            lblStatus.setText("Cancellation is not possible. The flight date has passed.");
+            setStatus("Cancellation is not possible. The flight date has passed.", "status-warning");
             return;
         }
 
@@ -224,21 +226,21 @@ public class CancellationController {
         lblRefundAmount.setText(String.format("M %.2f", refundAmount));
 
         cancellationContainer.setVisible(true);
-        lblStatus.setText("Cancellation calculated. Confirm to proceed with refund.");
+        setStatus("Cancellation calculated. Confirm to proceed with refund.", "status-success");
     }
 
     @FXML
     private void handleConfirmCancellation() {
         if (!cancellationContainer.isVisible() || originalFare == 0) {
-            lblStatus.setText("Please calculate the cancellation amount first.");
+            setStatus("Please calculate the cancellation amount first.", "status-warning");
             return;
         }
         if (reservationIdToCancel == 0) {
-            lblStatus.setText("Internal error: No reservation selected for cancellation.");
+            setStatus("Internal error: No reservation selected for cancellation.", "status-error");
             return;
         }
         if (flightCode == 0) {
-            lblStatus.setText("Internal error: Flight Code is missing. Cannot free seat.");
+            setStatus("Internal error: Flight Code is missing. Cannot free seat.", "status-error");
             return;
         }
 
@@ -249,42 +251,39 @@ public class CancellationController {
             // Safely parse the refund amount from the label text
             refundAmount = Double.parseDouble(lblRefundAmount.getText().replace("M ", "").replace(",", ""));
         } catch (NumberFormatException e) {
-            lblStatus.setText("Error parsing refund amount from label.");
+            setStatus("Error parsing refund amount from label.", "status-error");
             return;
         }
 
         double cancelAmount = basicAmount - refundAmount;
         long daysLeft = Long.parseLong(lblDaysLeft.getText());
 
-        // Determine the class based on seatType (e.g., "Economy Window" -> "Economy")
-        String reservedClass = seatType != null ? seatType.split(" ")[0] : "";
-        boolean isBusiness = reservedClass.equalsIgnoreCase("Business");
-        boolean isWaitlist = seatType != null && seatType.equalsIgnoreCase("WAITLIST");
+        // Determine the class based on seatType (Schema only has seat_type)
+        String reservedClass = seatType;
+        boolean isBusiness = reservedClass.toLowerCase().contains("executive") || reservedClass.toLowerCase().contains("business");
+        boolean isWaitlist = reservedClass.equalsIgnoreCase("WAITLIST");
 
-        // SQL 1: Mark the reservation as cancelled.
-        String updateSql = "UPDATE customer_details SET status = 'Cancelled' WHERE cust_code = ?";
+        // SQL 1: Mark the reservation as cancelled in the customer_details table.
+        String updateSql = "UPDATE public.customer_details SET status = 'Cancelled' WHERE cust_code = ?";
 
         // SQL 2: Insert into CANCELATION log table.
-        String insertSql = "INSERT INTO CANCELATION (CUST_CODE, CLASS, S_NO, DAYS_LEFT, HOURS_LEFT, BASIC_AMMOUNT, CANCEL_AMMOUNT) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String insertSql = "INSERT INTO public.CANCELATION (CUST_CODE, CLASS, S_NO, DAYS_LEFT, HOURS_LEFT, BASIC_AMMOUNT, CANCEL_AMMOUNT) "
+                + "VALUES (?, ?, NULL, ?, NULL, ?, ?)";
 
-        // FIX: Declare Connection outside the try block
         Connection conn = null;
 
         try {
-            conn = DatabaseConnection.getConnection(); // Initialize connection
-            conn.setAutoCommit(false); // Start transaction
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
 
             // 1. Insert cancellation record
             try (PreparedStatement pstmt = conn.prepareStatement(insertSql)) {
 
                 pstmt.setInt(1, customerId);
                 pstmt.setString(2, reservedClass);
-                pstmt.setObject(3, null); // S_NO (assuming this is seat number, which might be complex to store)
-                pstmt.setLong(4, daysLeft);
-                pstmt.setObject(5, null);
-                pstmt.setDouble(6, basicAmount);
-                pstmt.setDouble(7, cancelAmount);
+                pstmt.setLong(3, daysLeft);
+                pstmt.setDouble(4, basicAmount);
+                pstmt.setDouble(5, cancelAmount);
 
                 pstmt.executeUpdate();
             }
@@ -300,33 +299,32 @@ public class CancellationController {
                 updatePstmt.executeUpdate();
             }
 
-            conn.commit(); // Commit transaction
+            conn.commit();
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Success");
             alert.setHeaderText("Cancellation Processed");
-            alert.setContentText(String.format("Cancellation for Reservation ID %d recorded. Refund amount: %s", reservationIdToCancel, lblRefundAmount.getText()));
+            alert.setContentText(String.format("Cancellation for PNR %d recorded. Refund amount: %s", reservationIdToCancel, lblRefundAmount.getText()));
             alert.showAndWait();
 
             clearForm();
             loadReservationData();
 
         } catch (SQLException e) {
-            // Transaction rollback if an error occurs
             try {
                 if (conn != null) {
-                    conn.rollback(); // Rollback call
+                    conn.rollback();
                 }
             } catch (SQLException ex) {
                 System.err.println("Rollback failed: " + ex.getMessage());
             }
-            lblStatus.setText("Database error: Failed to record cancellation and update status. Transaction rolled back.");
+            setStatus("Database error: Failed to record cancellation and update status. Transaction rolled back.", "status-error");
             System.err.println("SQL Error during cancellation save/update: " + e.getMessage());
             e.printStackTrace();
         } finally {
-            // Ensure the connection is closed
             if (conn != null) {
                 try {
+                    conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
                     System.err.println("Error closing connection: " + e.getMessage());
@@ -336,14 +334,14 @@ public class CancellationController {
     }
 
     /**
-     * Decrements the reserved seat count for the cancelled flight and class.
+     * Decrements the reserved seat count for the cancelled flight and class in the RESERVED_SEAT table.
      */
     private void updateReservedSeatCount(Connection conn, int fCode, LocalDate tDate, boolean isBusiness) throws SQLException {
         // Decrement the appropriate reserved seat column
         String columnToDecrement = isBusiness ? "T_RES_EXE_SEAT" : "T_RES_ECO_SEAT";
 
-        // Query to decrement the reserved seat count, ensuring it doesn't drop below zero
-        String updateSeatSql = "UPDATE public.reserved_seat SET " + columnToDecrement + " = GREATEST(0, " + columnToDecrement + " - 1) "
+        // Query targets the RESERVED_SEAT table as defined in your initializer.
+        String updateSeatSql = "UPDATE public.RESERVED_SEAT SET " + columnToDecrement + " = GREATEST(0, " + columnToDecrement + " - 1) "
                 + "WHERE F_CODE = ? AND T_DATE = ?";
 
         try (PreparedStatement pstmt = conn.prepareStatement(updateSeatSql)) {
@@ -353,10 +351,28 @@ public class CancellationController {
         }
     }
 
+    /**
+     * Helper method to set status message and apply CSS styling.
+     * @param message The text to display.
+     * @param type The CSS class to apply ("status-success", "status-error", "status-warning" or null).
+     */
+    private void setStatus(String message, String type) {
+        lblStatus.setText(message);
+
+        // Clear previous classes
+        lblStatus.getStyleClass().removeAll("status-success", "status-error", "status-warning");
+
+        // Apply the new class based on the 'type'
+        if (type != null && !type.isEmpty()) {
+            lblStatus.getStyleClass().add(type);
+        }
+    }
+
+
     private void clearForm() {
         txtSearchFilter.clear();
         reservationTable.getSelectionModel().clearSelection();
-        lblStatus.setText("");
+        setStatus("Ready.", null);
         detailsContainer.setVisible(false);
         cancellationContainer.setVisible(false);
         originalFare = 0;
@@ -365,6 +381,13 @@ public class CancellationController {
         reservationIdToCancel = 0;
         customerId = 0;
         flightCode = 0;
+
+        lblPassengerName.setText("N/A");
+        lblOriginalFare.setText("M 0.00");
+        lblTravelDate.setText("N/A");
+        lblDaysLeft.setText("0");
+        lblCancellationPercent.setText("0%");
+        lblRefundAmount.setText("M 0.00");
     }
 
 

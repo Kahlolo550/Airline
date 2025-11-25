@@ -41,6 +41,31 @@ public class FlightController {
     // Corrected Table Name
     private static final String TABLE_NAME = "flightinformation";
 
+    // --- STATUS DISPLAY METHODS ---
+
+    private void setStatus(String msg, String color) {
+        lblStatus.setText(msg);
+        if (color == null || color.isEmpty() || color.equalsIgnoreCase("black")) {
+            // Default/Info style
+            lblStatus.setStyle("-fx-text-fill: black; -fx-font-weight: normal;");
+        } else {
+            // Success or Error style (bold and colored)
+            lblStatus.setStyle("-fx-text-fill: " + color + "; -fx-font-weight: bold;");
+        }
+    }
+
+    private void showSuccess(String msg) {
+        setStatus(msg, "#388e3c"); // Dark Green
+    }
+
+    private void showError(String msg) {
+        setStatus(msg, "#d32f2f"); // Red
+    }
+
+    private void showInfo(String msg) {
+        setStatus(msg, "black"); // Default info color
+    }
+
     // --- INITIALIZATION ---
     @FXML
     public void initialize() {
@@ -50,45 +75,52 @@ public class FlightController {
 
         try {
             conn = DatabaseConnection.getConnection();
-            lblStatus.setText("Database connection successful.");
+            showSuccess("Database connection successful.");
             loadInitialData();
         } catch (SQLException e) {
-            lblStatus.setText("Database Connection Error: " + e.getMessage());
+            showError("Database Connection Error: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
     private void loadInitialData() {
-        String sql = "SELECT * FROM " + TABLE_NAME + " ORDER BY F_CODE ASC";
+        String sql = "SELECT F_CODE, F_NAME, ROUTE, D_TIME, A_TIME, T_ECO_SEATNO, T_EXE_SEATNO FROM " + TABLE_NAME + " ORDER BY F_CODE ASC";
         try {
+            // Use TYPE_SCROLL_INSENSITIVE for navigation
             pstmt = conn.prepareStatement(sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);
             rs = pstmt.executeQuery();
             if (rs.next()) {
                 displayCurrentRecord();
+                setNavigationMode(true);
             } else {
-                lblStatus.setText("No flight records found.");
+                showInfo("No flight records found.");
                 setEditingMode(false);
                 setNavigationMode(false);
                 clearFields();
                 btnNew.setDisable(false);
             }
         } catch (SQLException e) {
-            lblStatus.setText("Error loading initial data: " + e.getMessage());
+            showError("Error loading initial data: " + e.getMessage());
         }
     }
 
     // --- UI HELPER METHODS ---
 
     private void displayCurrentRecord() throws SQLException {
-        // Reads all columns, including migrated ROUTE, D_TIME, A_TIME
         txtFlightCode.setText(String.valueOf(rs.getInt("F_CODE")));
         txtFlightName.setText(rs.getString("F_NAME"));
         txtRoute.setText(rs.getString("ROUTE"));
-        txtDepartureTime.setText(rs.getString("D_TIME"));
-        txtArrivalTime.setText(rs.getString("A_TIME"));
+
+        // Handle TIME objects from the database
+        Time departureTime = rs.getTime("D_TIME");
+        Time arrivalTime = rs.getTime("A_TIME");
+
+        txtDepartureTime.setText(departureTime != null ? departureTime.toLocalTime().toString() : "");
+        txtArrivalTime.setText(arrivalTime != null ? arrivalTime.toLocalTime().toString() : "");
+
         txtEcoSeats.setText(String.valueOf(rs.getInt("T_ECO_SEATNO")));
         txtExeSeats.setText(String.valueOf(rs.getInt("T_EXE_SEATNO")));
-        lblStatus.setText("Displaying record F_CODE: " + rs.getInt("F_CODE"));
+        showInfo("Displaying record F_CODE: " + rs.getInt("F_CODE"));
     }
 
     private void clearFields() {
@@ -114,6 +146,9 @@ public class FlightController {
         btnUpdate.setDisable(!isEditing && !isAddingNew);
         btnDelete.setDisable(isEditing);
         btnAdd.setDisable(!isAddingNew);
+
+        // F_CODE is NOT manually entered, so it's always disabled.
+        txtFlightCode.setEditable(false);
     }
 
     private void setNavigationMode(boolean enable) {
@@ -127,22 +162,22 @@ public class FlightController {
 
     @FXML
     private void handleFirst() {
-        try { if (rs != null && rs.first()) { displayCurrentRecord(); } } catch (SQLException e) { lblStatus.setText("Error: " + e.getMessage()); }
+        try { if (rs != null && rs.first()) { displayCurrentRecord(); } } catch (SQLException e) { showError("Error: " + e.getMessage()); }
     }
 
     @FXML
     private void handlePrevious() {
-        try { if (rs != null && rs.previous()) { displayCurrentRecord(); } else if (rs != null && rs.isBeforeFirst()) { rs.first(); } } catch (SQLException e) { lblStatus.setText("Error: " + e.getMessage()); }
+        try { if (rs != null && rs.previous()) { displayCurrentRecord(); } else if (rs != null && rs.isBeforeFirst()) { rs.first(); displayCurrentRecord(); } } catch (SQLException e) { showError("Error: " + e.getMessage()); }
     }
 
     @FXML
     private void handleNext() {
-        try { if (rs != null && rs.next()) { displayCurrentRecord(); } else if (rs != null && rs.isAfterLast()) { rs.last(); } } catch (SQLException e) { lblStatus.setText("Error: " + e.getMessage()); }
+        try { if (rs != null && rs.next()) { displayCurrentRecord(); } else if (rs != null && rs.isAfterLast()) { rs.last(); displayCurrentRecord(); } } catch (SQLException e) { showError("Error: " + e.getMessage()); }
     }
 
     @FXML
     private void handleLast() {
-        try { if (rs != null && rs.last()) { displayCurrentRecord(); } } catch (SQLException e) { lblStatus.setText("Error: " + e.getMessage()); }
+        try { if (rs != null && rs.last()) { displayCurrentRecord(); } } catch (SQLException e) { showError("Error: " + e.getMessage()); }
     }
 
     // --- CRUD COMMAND HANDLERS ---
@@ -150,13 +185,13 @@ public class FlightController {
     @FXML
     private void handleNew() {
         clearFields();
-        txtFlightCode.setText("New Record");
+        txtFlightCode.setText("New Record (Auto-Generated)");
         isAddingNew = true;
         setEditingMode(true);
         setNavigationMode(false);
         btnSave.setDisable(true);
         btnAdd.setDisable(false);
-        lblStatus.setText("Enter new flight details. Click 'Add' when finished.");
+        showInfo("Enter new flight details. Code will be assigned automatically.");
     }
 
     @FXML
@@ -167,30 +202,53 @@ public class FlightController {
         LocalTime departureTime;
         LocalTime arrivalTime;
 
-        try {
-            // Validate and parse inputs
-            departureTime = LocalTime.parse(txtDepartureTime.getText());
-            arrivalTime = LocalTime.parse(txtArrivalTime.getText());
-            ecoSeats = Integer.parseInt(txtEcoSeats.getText());
-            exeSeats = Integer.parseInt(txtExeSeats.getText());
-        } catch (DateTimeParseException e) {
-            lblStatus.setText("Error: Departure/Arrival time must be in HH:MM:SS format.");
-            return;
-        } catch (NumberFormatException e) {
-            lblStatus.setText("Error: Seats must be valid numbers.");
+        // --- NULL-SAFE INPUT RETRIEVAL ---
+        String flightName = txtFlightName.getText() == null ? "" : txtFlightName.getText();
+        String route = txtRoute.getText() == null ? "" : txtRoute.getText();
+        String departureTimeText = txtDepartureTime.getText() == null ? "" : txtDepartureTime.getText();
+        String arrivalTimeText = txtArrivalTime.getText() == null ? "" : txtArrivalTime.getText();
+        String ecoSeatsText = txtEcoSeats.getText() == null ? "" : txtEcoSeats.getText();
+        String exeSeatsText = txtExeSeats.getText() == null ? "" : txtExeSeats.getText();
+
+
+        // Input Validation
+        if (flightName.trim().isEmpty() || route.trim().isEmpty() ||
+                departureTimeText.trim().isEmpty() || arrivalTimeText.trim().isEmpty() ||
+                ecoSeatsText.trim().isEmpty() || exeSeatsText.trim().isEmpty()) {
+            showError("Error: All fields must be filled.");
             return;
         }
 
-        // Finalized INSERT statement (6 columns: F_NAME, ROUTE, D_TIME, A_TIME, T_ECO_SEATNO, T_EXE_SEATNO)
+        try {
+            // Validate and parse inputs
+            departureTime = LocalTime.parse(departureTimeText);
+            arrivalTime = LocalTime.parse(arrivalTimeText);
+            ecoSeats = Integer.parseInt(ecoSeatsText);
+            exeSeats = Integer.parseInt(exeSeatsText);
+
+            if (ecoSeats < 0 || exeSeats < 0) {
+                showError("Error: Seat counts cannot be negative.");
+                return;
+            }
+
+        } catch (DateTimeParseException e) {
+            showError("Error: Departure/Arrival time must be in HH:MM:SS format (e.g., 08:30:00).");
+            return;
+        } catch (NumberFormatException e) {
+            showError("Error: Seats must be valid numbers.");
+            return;
+        }
+
+        // F_CODE is OMITTED from the column list, letting the database generate it.
         String insertSql = "INSERT INTO " + TABLE_NAME + " (F_NAME, ROUTE, D_TIME, A_TIME, T_ECO_SEATNO, T_EXE_SEATNO) VALUES (?, ?, ?, ?, ?, ?)";
+
+        // IMPORTANT: Use Statement.RETURN_GENERATED_KEYS to retrieve the auto-generated F_CODE
         try (PreparedStatement insertPstmt = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
-            insertPstmt.setString(1, txtFlightName.getText());
-            insertPstmt.setString(2, txtRoute.getText());
 
-            // FIX: Use setObject with LocalTime for TIME columns
-            insertPstmt.setObject(3, departureTime);
-            insertPstmt.setObject(4, arrivalTime);
-
+            insertPstmt.setString(1, flightName);
+            insertPstmt.setString(2, route);
+            insertPstmt.setTime(3, Time.valueOf(departureTime));
+            insertPstmt.setTime(4, Time.valueOf(arrivalTime));
             insertPstmt.setInt(5, ecoSeats);
             insertPstmt.setInt(6, exeSeats);
 
@@ -199,13 +257,18 @@ public class FlightController {
             if (affectedRows > 0) {
                 try (ResultSet generatedKeys = insertPstmt.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
-                        int newCode = generatedKeys.getInt(1);
-                        lblStatus.setText("New flight added successfully! Code: " + newCode);
-                        loadInitialData();
+                        int newCode = generatedKeys.getInt(1); // Retrieve the auto-generated F_CODE
+                        showSuccess("New flight added successfully! Code: " + newCode);
+
+                        loadInitialData(); // Reloads all data
+
+                        // Attempt to position to the new record
                         rs.last();
                         displayCurrentRecord();
                     }
                 }
+            } else {
+                showError("Add failed: No rows were inserted.");
             }
 
             isAddingNew = false;
@@ -215,18 +278,22 @@ public class FlightController {
             btnSave.setDisable(false);
 
         } catch (SQLException e) {
-            lblStatus.setText("Database error during Add: " + e.getMessage());
+            showError("Database error during Add: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
     @FXML
     private void handleSave() {
+        if (rs == null) {
+            showError("No record loaded to save.");
+            return;
+        }
         setEditingMode(true);
         setNavigationMode(false);
         btnUpdate.setDisable(false);
         btnSave.setDisable(true);
-        lblStatus.setText("Editing record F_CODE: " + txtFlightCode.getText() + ". Click 'Update' to confirm changes.");
+        showInfo("Editing record F_CODE: " + txtFlightCode.getText() + ". Click 'Update' to confirm changes.");
     }
 
     @FXML
@@ -235,32 +302,60 @@ public class FlightController {
         LocalTime departureTime;
         LocalTime arrivalTime;
 
+        // --- NULL-SAFE INPUT RETRIEVAL ---
+        String flightName = txtFlightName.getText() == null ? "" : txtFlightName.getText();
+        String route = txtRoute.getText() == null ? "" : txtRoute.getText();
+        String departureTimeText = txtDepartureTime.getText() == null ? "" : txtDepartureTime.getText();
+        String arrivalTimeText = txtArrivalTime.getText() == null ? "" : txtArrivalTime.getText();
+        String ecoSeatsText = txtEcoSeats.getText() == null ? "" : txtEcoSeats.getText();
+        String exeSeatsText = txtExeSeats.getText() == null ? "" : txtExeSeats.getText();
+
+        // Check 1: Valid Record
+        if (txtFlightCode.getText().isEmpty() || txtFlightCode.getText().equals("New Record")) {
+            showError("Error: Invalid flight record selected for update.");
+            return;
+        }
+
+        // Check 2: All Fields Filled
+        if (flightName.trim().isEmpty() || route.trim().isEmpty() ||
+                departureTimeText.trim().isEmpty() || arrivalTimeText.trim().isEmpty() ||
+                ecoSeatsText.trim().isEmpty() || exeSeatsText.trim().isEmpty()) {
+            showError("Error: All fields must be filled for update.");
+            return;
+        }
+
         try {
             flightCode = Integer.parseInt(txtFlightCode.getText());
 
             // Validate and parse inputs
-            departureTime = LocalTime.parse(txtDepartureTime.getText());
-            arrivalTime = LocalTime.parse(txtArrivalTime.getText());
+            departureTime = LocalTime.parse(departureTimeText);
+            arrivalTime = LocalTime.parse(arrivalTimeText);
 
-            ecoSeats = Integer.parseInt(txtEcoSeats.getText());
-            exeSeats = Integer.parseInt(txtExeSeats.getText());
+            ecoSeats = Integer.parseInt(ecoSeatsText);
+            exeSeats = Integer.parseInt(exeSeatsText);
+
+            if (ecoSeats < 0 || exeSeats < 0) {
+                showError("Error: Seat counts cannot be negative.");
+                return;
+            }
+
         } catch (DateTimeParseException e) {
-            lblStatus.setText("Error: Departure/Arrival time must be in HH:MM:SS format.");
+            showError("Error: Departure/Arrival time must be in HH:MM:SS format (e.g., 08:30:00).");
             return;
         } catch (NumberFormatException e) {
-            lblStatus.setText("Error: Invalid ID or seats must be numbers.");
+            showError("Error: Invalid ID or seats must be numbers.");
             return;
         }
 
-        // Finalized UPDATE statement (6 columns in SET clause, 1 in WHERE clause)
+        // Finalized UPDATE statement
         String updateSql = "UPDATE " + TABLE_NAME + " SET F_NAME=?, ROUTE=?, D_TIME=?, A_TIME=?, T_ECO_SEATNO=?, T_EXE_SEATNO=? WHERE F_CODE=?";
         try (PreparedStatement updatePstmt = conn.prepareStatement(updateSql)) {
-            updatePstmt.setString(1, txtFlightName.getText());
-            updatePstmt.setString(2, txtRoute.getText());
+            updatePstmt.setString(1, flightName);
+            updatePstmt.setString(2, route);
 
-            // FIX: Use setObject with LocalTime for TIME columns
-            updatePstmt.setObject(3, departureTime);
-            updatePstmt.setObject(4, arrivalTime);
+            // Use setTime with converted LocalTime for SQL TIME columns
+            updatePstmt.setTime(3, Time.valueOf(departureTime));
+            updatePstmt.setTime(4, Time.valueOf(arrivalTime));
 
             updatePstmt.setInt(5, ecoSeats);
             updatePstmt.setInt(6, exeSeats);
@@ -269,31 +364,34 @@ public class FlightController {
             int affectedRows = updatePstmt.executeUpdate();
 
             if (affectedRows > 0) {
-                lblStatus.setText("Flight record F_CODE: " + flightCode + " updated successfully.");
+                showSuccess("Flight record F_CODE: " + flightCode + " updated successfully.");
                 loadInitialData();
             } else {
-                lblStatus.setText("Error: No record found or updated for F_CODE: " + flightCode);
+                showError("Error: No record found or updated for F_CODE: " + flightCode);
             }
             setEditingMode(false);
             setNavigationMode(true);
             btnSave.setDisable(false);
 
         } catch (SQLException e) {
-            lblStatus.setText("Database error during Update: " + e.getMessage());
+            showError("Database error during Update. Possible cause: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
     @FXML
     private void handleDelete() {
-        if (txtFlightCode.getText().isEmpty() || txtFlightCode.getText().equals("New Record")) {
-            lblStatus.setText("No record selected for deletion.");
+        // --- NULL-SAFE CHECK ---
+        String flightCodeText = txtFlightCode.getText() == null ? "" : txtFlightCode.getText();
+
+        if (flightCodeText.isEmpty() || flightCodeText.equals("New Record")) {
+            showError("No record selected for deletion.");
             return;
         }
 
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
         confirmation.setTitle("Confirm Deletion");
-        confirmation.setHeaderText("Delete Flight Record " + txtFlightCode.getText() + "?");
+        confirmation.setHeaderText("Delete Flight Record " + flightCodeText + "?");
         confirmation.setContentText("Are you sure you want to permanently delete this flight record?");
 
         Optional<ButtonType> result = confirmation.showAndWait();
@@ -301,22 +399,29 @@ public class FlightController {
         if (result.isPresent() && result.get() == ButtonType.OK) {
             String deleteSql = "DELETE FROM " + TABLE_NAME + " WHERE F_CODE=?";
             try (PreparedStatement deletePstmt = conn.prepareStatement(deleteSql)) {
-                int flightCode = Integer.parseInt(txtFlightCode.getText());
+                int flightCode = Integer.parseInt(flightCodeText);
                 deletePstmt.setInt(1, flightCode);
 
                 int affectedRows = deletePstmt.executeUpdate();
 
                 if (affectedRows > 0) {
-                    lblStatus.setText("Flight record F_CODE: " + flightCode + " deleted successfully.");
+                    showSuccess("Flight record F_CODE: " + flightCode + " deleted successfully.");
                     loadInitialData();
                 } else {
-                    lblStatus.setText("Error: No record found or deleted for F_CODE: " + flightCode);
+                    showError("Error: No record found or deleted for F_CODE: " + flightCode);
                 }
 
             } catch (SQLException | NumberFormatException e) {
-                lblStatus.setText("Error during Delete: " + e.getMessage());
+                showError("Error during Delete: " + e.getMessage());
                 e.printStackTrace();
             }
         }
+    }
+
+    @FXML
+    private void goToFlightDirectory() {
+        // NOTE: This method requires implementing the view switching logic in the MainController
+        // or the application root, which is dependent on your overall project structure.
+        System.out.println("Switching to Flight Directory View... (Navigation logic not fully implemented here)");
     }
 }

@@ -6,7 +6,7 @@
 <?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.layout.BorderPane?>
 
-<BorderPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo20.MainController">
+<BorderPane fx:id="rootPane" prefHeight="768.0" prefWidth="1024.0" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo20.MainController">
     <top>
         <MenuBar BorderPane.alignment="CENTER">
             <menus>
@@ -29,14 +29,14 @@
 
                 <Menu fx:id="managerDirectoryMenu" mnemonicParsing="false" text="Directory">
                     <items>
-                        <MenuItem mnemonicParsing="false" onAction="#loadFlightView" text="View Flight Schedules" />
+                        <MenuItem mnemonicParsing="false" onAction="#loadFlightDirectoryView" text="View Available Flights" />
                     </items>
                 </Menu>
 
                 <Menu fx:id="managerCrudMenu" mnemonicParsing="false" text="Management">
                     <items>
                         <MenuItem mnemonicParsing="false" onAction="#handleFlightManagement" text="Manage Flights (CRUD)" />
-                        <MenuItem mnemonicParsing="false" onAction="#loadFleetView" text="Manage Fleet (CRUD)" />
+                        <MenuItem mnemonicParsing="false" onAction="#handleFleetManagement" text="Manage Fleet (CRUD)" />
                     </items>
                 </Menu>
             </menus>

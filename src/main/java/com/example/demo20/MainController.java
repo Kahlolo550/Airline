@@ -15,7 +15,6 @@ public class MainController {
 
     @FXML private BorderPane rootPane;
 
-    // FXML Elements matching fx:id from MainView.fxml for role separation
     @FXML private Menu managerDirectoryMenu;
     @FXML private Menu managerCrudMenu;
     @FXML private Menu userMenu;
@@ -23,7 +22,6 @@ public class MainController {
     private Node dashboardNode;
     private boolean isAdmin = false;
 
-    // ------------------- INITIALIZATION -------------------
     @FXML
     public void initialize() {
         dashboardNode = loadView("welcome-view.fxml");
@@ -36,11 +34,6 @@ public class MainController {
         setAccessLevel(false);
     }
 
-    // ------------------- ACCESS CONTROL LOGIC -------------------
-
-    /**
-     * Toggles the value of the isAdmin flag and updates the menu visibility (DEV tool).
-     */
     @FXML
     public void toggleAdminAccess() {
         isAdmin = !isAdmin;
@@ -55,13 +48,7 @@ public class MainController {
         alert.showAndWait();
     }
 
-
-    /**
-     * Sets the visibility of Menu items based on the user's role.
-     */
     public void setAccessLevel(boolean isAdmin) {
-
-        // 1. MANAGER MENUS: Visibility equals isAdmin state
         if (managerDirectoryMenu != null) {
             managerDirectoryMenu.setVisible(isAdmin);
         }
@@ -69,17 +56,11 @@ public class MainController {
             managerCrudMenu.setVisible(isAdmin);
         }
 
-        // 2. USER MENUS (Booking): Visibility is the INVERSE of isAdmin state
         if (userMenu != null) {
             userMenu.setVisible(!isAdmin);
         }
     }
 
-    // ------------------- NAVIGATION HELPERS -------------------
-
-    /**
-     * Loads a specific FXML view file and returns the root Node of that view.
-     */
     private Node loadView(String fxmlFileName) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFileName));
@@ -95,8 +76,6 @@ public class MainController {
             return null;
         }
     }
-
-    // ------------------- MENU ACTION HANDLERS -------------------
 
     @FXML
     public void handleExit() {
@@ -130,25 +109,23 @@ public class MainController {
         rootPane.setCenter(loadView("cancellation-view.fxml"));
     }
 
-    // --- FLIGHT MANAGEMENT HANDLERS (Consolidated to use flight-view.fxml) ---
+    @FXML
+    public void loadFlightDirectoryView() {
+        rootPane.setCenter(loadView("flight-directory-view.fxml"));
+    }
 
-    // Handler for "View Flight Schedules" (Directory Menu Item)
     @FXML
     public void loadFlightView() {
-        // Directs all flight-related menu items to the single CRUD view
         rootPane.setCenter(loadView("flight-view.fxml"));
     }
 
-    // Handler for "Manage Schedules" (CRUD Menu Item)
     @FXML
     public void handleFlightManagement() {
-        // Directs all flight-related menu items to the single CRUD view
         rootPane.setCenter(loadView("flight-view.fxml"));
     }
 
-    // Handler for "Fleet Management"
     @FXML
-    public void loadFleetView() {
-        rootPane.setCenter(loadView("fleet-crud-view.fxml"));
+    public void handleFleetManagement() {
+        rootPane.setCenter(loadView("fleet-view.fxml"));
     }
 }

@@ -16,12 +16,16 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.effect.DropShadow?>
 
-<VBox fx:controller="com.example.demo20.ReservationController" alignment="TOP_CENTER" spacing="10.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:controller="com.example.demo20.ReservationController" alignment="TOP_CENTER" spacing="10.0" stylesheets="@styles.css" styleClass="vbox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <effect>
+        <DropShadow />
+    </effect>
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
-    <Label text="✈️ Flight Reservation System" textFill="#2a6699">
+    <Label text="✈️ Flight Reservation System" styleClass="title-label" textFill="#2a6699">
         <font>
             <Font name="System Bold" size="20.0" />
         </font>
@@ -82,7 +86,7 @@
         </VBox>
 
         <VBox spacing="10.0" HBox.hgrow="ALWAYS">
-            <TitledPane fx:id="flightSelectionPane" animated="false" text="✈️ Select Flight &amp; Class" managed="false" visible="false">
+            <TitledPane fx:id="flightSelectionPane" animated="false" text="✈ Select Flight &amp; Class" managed="false" visible="false">
                 <VBox spacing="8.0">
                     <padding>
                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
@@ -108,7 +112,7 @@
                 </VBox>
             </TitledPane>
 
-            <TitledPane animated="false" text="💲 Booking Summary">
+            <TitledPane animated="false" text=" Booking Summary">
                 <VBox spacing="8.0">
                     <padding>
                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
@@ -118,9 +122,9 @@
                             <Font name="System Bold" size="18.0" />
                         </font>
                     </Label>
-                    <Button fx:id="btnBook" onAction="#onBookTicket" prefWidth="200.0" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" text="Book Ticket" />
+                    <Button fx:id="btnBook" onAction="#onBookTicket" prefWidth="200.0" styleClass="button" text="Book Ticket" />
                     <ProgressBar fx:id="progressBar" prefWidth="200.0" progress="0.0" />
-                    <Label fx:id="lblStatus" wrapText="true" minHeight="30.0">
+                    <Label fx:id="lblStatus" wrapText="true" minHeight="30.0" styleClass="status-label">
                         <font>
                             <Font name="System Bold" size="12.0" />
                         </font>

@@ -13,12 +13,16 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.effect.DropShadow?>
 
-<VBox fx:controller="com.example.demo20.CancellationController" alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:controller="com.example.demo20.CancellationController" alignment="TOP_CENTER" spacing="15.0" stylesheets="@styles.css" styleClass="vbox" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <effect>
+        <DropShadow />
+    </effect>
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
-    <Label text="Ticket Cancellation System" textFill="#b91c1c">
+    <Label text="Ticket Cancellation System" styleClass="title-label" textFill="#b91c1c">
         <font>
             <Font name="System Bold" size="20.0" />
         </font>
@@ -70,7 +74,7 @@
                         <Label text="Current Date:" GridPane.rowIndex="3" />
                         <DatePicker fx:id="dpCurrentDate" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="3" />
                     </GridPane>
-                    <Button onAction="#handleCalculateCancellation" prefWidth="280.0" style="-fx-background-color: #ff9800; -fx-text-fill: white;" text="Calculate Cancellation &amp; Refund" />
+                    <Button onAction="#handleCalculateCancellation" prefWidth="280.0" styleClass="button" text="Calculate Cancellation &amp; Refund" />
                 </VBox>
             </TitledPane>
         </VBox>
@@ -101,13 +105,13 @@
                             </font>
                         </Label>
                     </GridPane>
-                    <Button onAction="#handleConfirmCancellation" prefWidth="280.0" style="-fx-background-color: #4CAF50; -fx-text-fill: white;" text="CONFIRM CANCELLATION &amp; REFUND" />
+                    <Button onAction="#handleConfirmCancellation" prefWidth="280.0" styleClass="button" text="CONFIRM CANCELLATION &amp; REFUND" />
                 </VBox>
             </TitledPane>
         </VBox>
     </HBox>
 
-    <Label fx:id="lblStatus" minHeight="20.0" text="Ready." wrapText="true">
+    <Label fx:id="lblStatus" minHeight="20.0" text="Ready." wrapText="true" styleClass="status-label">
         <font>
             <Font name="System Italic" size="12.0" />
         </font>

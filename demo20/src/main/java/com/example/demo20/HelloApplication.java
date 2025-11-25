@@ -13,7 +13,7 @@ public class HelloApplication extends Application {
         Scene scene = new Scene(fxmlLoader.load(), 900, 700);
 
         // Load CSS
-        String css = HelloApplication.class.getResource("style.css").toExternalForm();
+        String css = HelloApplication.class.getResource("styles.css").toExternalForm();
         scene.getStylesheets().add(css);
 
         stage.setTitle("Airline Reservation System - Pro Max");

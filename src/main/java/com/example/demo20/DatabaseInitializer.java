@@ -21,6 +21,7 @@ public class DatabaseInitializer {
                 "CREATE SCHEMA IF NOT EXISTS public;",
 
                 // 1. customer_details
+                // CUST_CODE uses SERIAL for auto-increment PK
                 "CREATE TABLE IF NOT EXISTS public.customer_details ("
                         + "cust_code SERIAL PRIMARY KEY,"
                         + "t_date DATE NOT NULL,"
@@ -37,13 +38,17 @@ public class DatabaseInitializer {
                         + "seat_type VARCHAR(20)"
                         + ");",
 
-                // 2. FLIGHTINFORMATION (Basic structure)
+                // 2. FLIGHTINFORMATION (Auto-increment F_CODE & All Required Columns)
+                // F_CODE uses SERIAL PRIMARY KEY
                 "CREATE TABLE IF NOT EXISTS public.FLIGHTINFORMATION ("
-                        + "F_CODE INTEGER PRIMARY KEY,"
+                        + "F_CODE SERIAL PRIMARY KEY,"
                         + "F_NAME VARCHAR(100) NOT NULL,"
                         + "C_CODE VARCHAR(10),"
                         + "T_EXE_SEATNO INTEGER,"
-                        + "T_ECO_SEATNO INTEGER"
+                        + "T_ECO_SEATNO INTEGER,"
+                        + "ROUTE VARCHAR(255),"
+                        + "D_TIME TIME,"
+                        + "A_TIME TIME"
                         + ");",
 
                 // 3. FLEETINFORMATION
@@ -57,7 +62,7 @@ public class DatabaseInitializer {
                         + "WING_SPAM VARCHAR(50)"
                         + ");",
 
-                // 4. FARE (References FLIGHTINFORMATION on F_CODE) - Note: This table structure seems redundant with the flight table if used for scheduling.
+                // 4. FARE
                 "CREATE TABLE IF NOT EXISTS public.FARE ("
                         + "ROUTE_CODE VARCHAR(50) PRIMARY KEY,"
                         + "S_PLACE VARCHAR(100) NOT NULL,"
@@ -83,7 +88,7 @@ public class DatabaseInitializer {
                         + "PRIMARY KEY (CUST_CODE, id)"
                         + ");",
 
-                // 6. RESERVED_SEAT (References FLIGHTINFORMATION on F_CODE)
+                // 6. RESERVED_SEAT
                 "CREATE TABLE IF NOT EXISTS public.RESERVED_SEAT ("
                         + "F_CODE INTEGER REFERENCES public.FLIGHTINFORMATION(F_CODE),"
                         + "T_DATE DATE NOT NULL,"
@@ -101,9 +106,10 @@ public class DatabaseInitializer {
                 stmt.execute(sql);
             }
 
-            // 🚨 CRITICAL MIGRATIONS 🚨
+
             addStatusColumn(conn);
-            addFlightDetailColumns(conn);
+
+
 
             System.out.println("Database initialization successful: All tables and migrations ensured.");
 
@@ -133,40 +139,6 @@ public class DatabaseInitializer {
             }
         } catch (SQLException e) {
             System.err.println("Error running 'status' column migration: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Checks for and adds ROUTE, D_TIME, and A_TIME columns to FLIGHTINFORMATION.
-     */
-    private static void addFlightDetailColumns(Connection conn) {
-        String[][] flightColumns = {
-                {"ROUTE", "VARCHAR(255)"},
-                {"D_TIME", "TIME"},
-                {"A_TIME", "TIME"}
-        };
-
-        try (Statement stmt = conn.createStatement()) {
-            for (String[] column : flightColumns) {
-                String columnName = column[0];
-                String dataType = column[1];
-
-                String checkSql = "SELECT column_name FROM information_schema.columns WHERE table_name = 'flightinformation' AND column_name = ?";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(checkSql)) {
-                    pstmt.setString(1, columnName.toLowerCase()); // PostgreSQL columns are typically lowercase
-                    try (ResultSet rs = pstmt.executeQuery()) {
-
-                        if (!rs.next()) {
-                            String alterSql = String.format("ALTER TABLE public.FLIGHTINFORMATION ADD COLUMN %s %s", columnName, dataType);
-                            stmt.executeUpdate(alterSql);
-                            System.out.println("Migration applied: Added '" + columnName + "' column to FLIGHTINFORMATION.");
-                        }
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("Error running FLIGHTINFORMATION column migration: " + e.getMessage());
         }
     }
 }

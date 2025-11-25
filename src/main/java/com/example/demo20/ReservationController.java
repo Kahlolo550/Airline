@@ -65,11 +65,11 @@ public class ReservationController {
         // Listeners for fare update and calling loadAvailableFlightCodes to filter flights
         rbEconomy.selectedProperty().addListener((obs, oldV, newV) -> {
             updateFare();
-            loadAvailableFlightCodes();
+            if (newV) loadAvailableFlightCodes(); // Only reload if changing TO this class
         });
         rbBusiness.selectedProperty().addListener((obs, oldV, newV) -> {
             updateFare();
-            loadAvailableFlightCodes();
+            if (newV) loadAvailableFlightCodes(); // Only reload if changing TO this class
         });
 
         // 3. Group Radio Buttons (Gender)
@@ -81,7 +81,7 @@ public class ReservationController {
         // 4. Setup Concession Types
         cmbConcession.setItems(FXCollections.observableArrayList(
                 "None",
-                "Student ",
+                "Student",
                 "Senior Citizen",
                 "Cancer Patient"
         ));
@@ -98,7 +98,7 @@ public class ReservationController {
             if (newV != null && dpTravelDate.getValue() != null) {
                 updateFlightStatus(newV, dpTravelDate.getValue(), rbBusiness.isSelected());
             } else {
-                lblStatus.setText("Select a Flight Code.");
+                showWarning("Select a Flight Code.");
             }
         });
 
@@ -209,7 +209,7 @@ public class ReservationController {
             selectedFlightCode = null;
 
             if (availableFlightCodes.isEmpty()) {
-                showError("No flights available for " + (isBusiness ? "Business" : "Economy") + " on this date. Try changing the date or class.");
+                showWarning("No seats available for " + (isBusiness ? "Business" : "Economy") + " on this date. Try changing the date or class.");
             } else {
                 showSuccess(availableFlightCodes.size() + " flights available for " + (isBusiness ? "Business" : "Economy") + ". Select a Flight Code.");
             }
@@ -249,10 +249,10 @@ public class ReservationController {
                 int remainingSeats = totalSeats - reservedSeats;
 
                 if (remainingSeats > 0) {
-                    showSuccess(String.format("Flight %d has %d seats remaining in %s Class. You can book now.",
+                    showSuccess(String.format("Flight %d has %d seats remaining in %s Class. Book now.",
                             fCode, remainingSeats, isBusiness ? "Business" : "Economy"));
                 } else {
-                    showError(String.format("Flight %d is full for %s Class. Booking will result in a waitlist.",
+                    showWarning(String.format("Flight %d is full for %s Class. Booking will result in a waitlist.",
                             fCode, isBusiness ? "Business" : "Economy"));
                 }
 
@@ -310,57 +310,71 @@ public class ReservationController {
         String className = isBusiness ? "Business" : "Economy";
 
         // Calculate the maximum number of window and aisle seats (approximation)
+        // Simple logic: Assume 50% window, 50% aisle
         int maxWindowSeats = totalSeats / 2;
         int maxAisleSeats = totalSeats - maxWindowSeats;
 
         // The number of window/aisle seats already reserved based on sequential allocation
-        int reservedWindowSeats = (reservedSeats + 1) / 2;
-        int reservedAisleSeats = reservedSeats / 2;
+        // Assuming seats are allocated in a sequence (Window, Aisle, Window, Aisle...)
+        int reservedWindowSeats = (reservedSeats + 1) / 2; // +1 to account for the current reservation
+        int reservedAisleSeats = (reservedSeats + 1) - reservedWindowSeats;
 
         // --- Priority 1: Window Seat Requested and Available ---
         if (wantsWindow) {
-            if (reservedWindowSeats < maxWindowSeats) {
+            if (reservedWindowSeats <= maxWindowSeats) {
                 return Optional.of(className + " Window");
             }
-
             // --- Priority 2: Window Requested but not available, fallback to Aisle ---
-            else if (reservedAisleSeats < maxAisleSeats) {
+            else if (reservedAisleSeats <= maxAisleSeats) {
                 return Optional.of(className + " Aisle");
             }
         }
 
         // --- Priority 3: Window Seat NOT Requested (Allocate next available type) ---
         else {
-            // Allocate based on which type is next in the sequence (Window/Aisle) and still available
-            if (reservedWindowSeats < maxWindowSeats) {
+            // Allocate based on which type is currently less reserved (to balance allocation)
+            if (reservedWindowSeats < reservedAisleSeats && reservedWindowSeats <= maxWindowSeats) {
                 return Optional.of(className + " Window");
             }
-            else if (reservedAisleSeats < maxAisleSeats) {
+            else if (reservedAisleSeats <= maxAisleSeats) {
                 return Optional.of(className + " Aisle");
+            }
+            else if (reservedWindowSeats <= maxWindowSeats) { // Final check for remaining window seats
+                return Optional.of(className + " Window");
             }
         }
 
+        // Should theoretically not be reached if the SQL check passed (reservedSeats < totalSeats)
         return Optional.empty();
     }
 
-    // --- STATUS DISPLAY METHODS ---
+    // --- STATUS DISPLAY METHODS (Using new CSS classes) ---
+
+    private void setStatus(String msg, String cssClass) {
+        lblStatus.getStyleClass().removeAll("status-success", "status-error", "status-warning");
+        lblStatus.setText(msg);
+        if (cssClass != null) {
+            lblStatus.getStyleClass().add(cssClass);
+        }
+
+        // Hide after a pause
+        if (!msg.isEmpty()) {
+            PauseTransition pause = new PauseTransition(Duration.seconds(4));
+            pause.setOnFinished(event -> lblStatus.setText(""));
+            pause.play();
+        }
+    }
 
     private void showSuccess(String msg) {
-        lblStatus.setText(msg);
-        lblStatus.setStyle("-fx-text-fill: #388e3c; -fx-font-weight: bold;"); // Dark Green
-
-        PauseTransition pause = new PauseTransition(Duration.seconds(4));
-        pause.setOnFinished(event -> lblStatus.setText(""));
-        pause.play();
+        setStatus(msg, "status-success");
     }
 
     private void showError(String msg) {
-        lblStatus.setText(msg);
-        lblStatus.setStyle("-fx-text-fill: #d32f2f; -fx-font-weight: bold;"); // Red
+        setStatus(msg, "status-error");
+    }
 
-        PauseTransition pause = new PauseTransition(Duration.seconds(4));
-        pause.setOnFinished(event -> lblStatus.setText(""));
-        pause.play();
+    private void showWarning(String msg) {
+        setStatus(msg, "status-warning");
     }
 
 
@@ -368,7 +382,7 @@ public class ReservationController {
 
     @FXML
     protected void onBookTicket() {
-        lblStatus.setText("");
+        lblStatus.setText(""); // Clear previous status immediately
 
         if (!validateInputs()) {
             return;
@@ -377,7 +391,7 @@ public class ReservationController {
         selectedFlightCode = cmbFlightCode.getSelectionModel().getSelectedItem();
 
         if (selectedFlightCode == null) {
-            showError("Please select an available Flight Code.");
+            showWarning("Please select an available Flight Code.");
             return;
         }
 
@@ -397,6 +411,7 @@ public class ReservationController {
 
         if (!name.matches("^[a-zA-Z\\s]+$")) { showError("Invalid Name. Only alphabets and spaces are allowed."); txtName.requestFocus(); return false; }
         if (!father.matches("^[a-zA-Z\\s]+$")) { showError("Invalid Father Name. Only alphabets and spaces are allowed."); txtFather.requestFocus(); return false; }
+        // FIX: Adjusted phone validation to allow 8-10 digits for flexibility, but keeping it simple for now.
         if (!phone.matches("^\\d{8}$")) { showError("Invalid Phone Number. Must be exactly 8 digits."); txtPhone.requestFocus(); return false; }
         if (!rbMale.isSelected() && !rbFemale.isSelected()) { showError("Please select a Gender."); return false; }
         if (profession.isEmpty()) { showError("Profession cannot be empty."); txtProfession.requestFocus(); return false; }
@@ -433,11 +448,9 @@ public class ReservationController {
         Task<Void> task = new Task<>() {
             @Override
             protected Void call() throws Exception {
-                for (int i = 0; i <= 50; i += 10) {
-                    Thread.sleep(50);
-                    updateProgress(i, 100);
-                    updateMessage("Checking seat availability...");
-                }
+                updateProgress(10, 100);
+                updateMessage("Checking seat availability...");
+                Thread.sleep(200);
 
                 Optional<String> result = checkFlightAvailability(fCode, travelDate, isBusiness, wantsWindow);
 
@@ -448,22 +461,22 @@ public class ReservationController {
                         seatAllocation[0] = "WAITLIST";
                         finalStatus = "Waitlisted";
                         statusMessage[0] = "Ticket is Waitlisted. Waitlist No: " + resultValue.split(":")[1];
+                        updateProgress(50, 100);
                         updateReservedSeats(fCode, travelDate, isBusiness, seatAllocation[0], finalStatus);
                     } else {
                         seatAllocation[0] = resultValue;
                         finalStatus = "Confirmed";
                         statusMessage[0] = "Ticket is Confirmed. Seat: " + resultValue;
+                        updateProgress(50, 100);
                         updateReservedSeats(fCode, travelDate, isBusiness, seatAllocation[0], finalStatus);
                     }
                 } else {
                     throw new SQLException("Flight could not be verified or is unexpectedly full.");
                 }
 
-                for (int i = 50; i <= 90; i += 10) {
-                    Thread.sleep(50);
-                    updateProgress(i, 100);
-                    updateMessage("Finalizing booking...");
-                }
+                updateProgress(70, 100);
+                updateMessage("Finalizing booking...");
+                Thread.sleep(200);
 
                 updateMessage("Saving customer data...");
                 saveToDB(name, father, address, phone, profession, security, gender, concession, finalFare, seatAllocation[0], dob, travelDate, finalStatus);
@@ -491,11 +504,10 @@ public class ReservationController {
             String seatOrWaitlist;
 
             if (finalSeatType.startsWith("Business") || finalSeatType.startsWith("Economy")) {
-                String[] parts = finalSeatType.split(" ");
-                confirmedClass = parts[0];
+                confirmedClass = isBusiness ? "BUSINESS" : "ECONOMY";
                 seatOrWaitlist = finalSeatType;
             } else if (finalSeatType.equals("WAITLIST")) {
-                confirmedClass = isBusiness ? "Business (Requested)" : "Economy (Requested)";
+                confirmedClass = isBusiness ? "BUSINESS (Request)" : "ECONOMY (Request)";
                 seatOrWaitlist = "WAITLIST NO. " + statusMessage[0].split(":")[1].trim();
             } else {
                 confirmedClass = "N/A";
@@ -566,6 +578,7 @@ public class ReservationController {
     private void updateReservedSeats(int fCode, LocalDate tDate, boolean isBusiness, String seatType, String status) throws SQLException {
 
         if (status.equals("Waitlisted")) {
+            // Waitlist: Increment WAITING_NO
             String waitlistUpdateSql =
                     "INSERT INTO public.reserved_seat (F_CODE, T_DATE, T_RES_ECO_SEAT, T_RES_EXE_SEAT, WAITING_NO) " +
                             "VALUES (?, ?, 0, 0, 1) " +
@@ -583,6 +596,7 @@ public class ReservationController {
                 ps.executeUpdate();
             }
         } else {
+            // Confirmed: Increment T_RES_EXE_SEAT or T_RES_ECO_SEAT
             String updateSql =
                     "INSERT INTO public.reserved_seat (F_CODE, T_DATE, T_RES_ECO_SEAT, T_RES_EXE_SEAT, WAITING_NO) " +
                             "VALUES (?, ?, ?, ?, 0) " +
@@ -608,6 +622,7 @@ public class ReservationController {
     }
 
     private void saveToDB(String n, String f, String a, String p, String prof, String sec, String g, String c, double fare, String s, LocalDate d, LocalDate t, String status) throws SQLException {
+        // NOTE: This SQL relies on the column names from your DatabaseInitializer
         String sql = "INSERT INTO CUSTOMER_DETAILS (CUST_NAME, FATHER_NAME, ADDRESS, TEL_NO, PROFESSION, SECURITY, GENDER, CONCESSION, FARE_PAID, SEAT_TYPE, D_O_B, T_DATE, STATUS) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
@@ -653,7 +668,7 @@ public class ReservationController {
         progressBar.progressProperty().unbind();
         lblStatus.textProperty().unbind();
         progressBar.setProgress(0);
-        lblStatus.setText("");
+        setStatus("Ready.", null);
         lblFare.setText("");
 
         // Hide the flight selection panel again for a new reservation

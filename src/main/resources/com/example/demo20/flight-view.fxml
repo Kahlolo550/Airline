@@ -10,65 +10,142 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.Region?>
 
-<VBox fx:controller="com.example.demo20.FlightController" alignment="TOP_CENTER" spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:controller="com.example.demo20.FlightController" alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefWidth="600.0" spacing="20.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <VBox.margin>
+        <Insets />
+    </VBox.margin>
     <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
     </padding>
-    <Label text="Flight Details Management (CRUD)" textFill="#1c75b9">
-        <font>
-            <Font name="System Bold" size="20.0" />
-        </font>
-    </Label>
 
-    <GridPane hgap="10.0" prefWidth="500.0" vgap="10.0">
-        <columnConstraints>
-            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="150.0" />
-            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="350.0" />
-        </columnConstraints>
-        <rowConstraints>
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-            <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-        </rowConstraints>
-        <Label text="Flight Code:" />
-        <TextField fx:id="txtFlightCode" editable="false" promptText="Auto-Generated" GridPane.columnIndex="1" />
-        <Label text="Flight Name:" GridPane.rowIndex="1" />
-        <TextField fx:id="txtFlightName" promptText="e.g., Indigo 6E 234" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-        <Label text="Route (Source - Dest):" GridPane.rowIndex="2" />
-        <TextField fx:id="txtRoute" promptText="e.g., Delhi to Gauhati" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-        <Label text="Departure Time (HH:MM:SS):" GridPane.rowIndex="3" />
-        <TextField fx:id="txtDepartureTime" promptText="e.g., 08:30:00" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-        <Label text="Arrival Time (HH:MM:SS):" GridPane.rowIndex="4" />
-        <TextField fx:id="txtArrivalTime" promptText="e.g., 10:45:00" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-        <Label text="Total Economy Seats:" GridPane.rowIndex="5" />
-        <TextField fx:id="txtEcoSeats" promptText="e.g., 180" GridPane.columnIndex="1" GridPane.rowIndex="5" />
-        <Label text="Total Executive Seats:" GridPane.rowIndex="6" />
-        <TextField fx:id="txtExeSeats" promptText="e.g., 20" GridPane.columnIndex="1" GridPane.rowIndex="6" />
-    </GridPane>
+    <style>
+        .root-vbox {
+        -fx-background-color: #f7f9fc;
+        -fx-border-color: #e0e0e0;
+        -fx-border-radius: 10;
+        -fx-background-radius: 10;
+        -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);
+        }
+        .label-heading {
+        -fx-font-size: 24px;
+        -fx-font-weight: bold;
+        -fx-text-fill: #1a5276; /* Dark Blue for professional look */
+        }
+        .text-field {
+        -fx-border-color: #bdc3c7;
+        -fx-border-width: 1px;
+        -fx-border-radius: 4px;
+        -fx-padding: 8px;
+        -fx-background-color: white;
+        }
+        .text-field:focused {
+        -fx-border-color: #3498db; /* Focus highlight */
+        -fx-border-width: 2px;
+        }
+        .button {
+        -fx-font-size: 14px;
+        -fx-font-weight: bold;
+        -fx-text-fill: white;
+        -fx-padding: 10 15 10 15;
+        -fx-background-radius: 8;
+        -fx-cursor: hand;
+        -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 5, 0, 0, 2);
+        }
+        .button:hover {
+        -fx-opacity: 0.9;
+        -fx-scale-y: 1.05;
+        }
 
-    <HBox alignment="CENTER" spacing="15.0">
-        <Button fx:id="btnNew" minWidth="80.0" onAction="#handleNew" style="-fx-background-color: #28a745; -fx-text-fill: white;" text="New" />
-        <Button fx:id="btnAdd" minWidth="80.0" onAction="#handleAdd" style="-fx-background-color: #17a2b8; -fx-text-fill: white;" text="Add" />
-        <Button fx:id="btnSave" minWidth="80.0" onAction="#handleSave" style="-fx-background-color: #ffc107; -fx-text-fill: black;" text="Save" />
-        <Button fx:id="btnUpdate" minWidth="80.0" onAction="#handleUpdate" style="-fx-background-color: #007bff; -fx-text-fill: white;" text="Update" />
-        <Button fx:id="btnDelete" minWidth="80.0" onAction="#handleDelete" style="-fx-background-color: #dc3545; -fx-text-fill: white;" text="Delete" />
-    </HBox>
+        /* CRUD Button Styles */
+        .button-new { -fx-background-color: #27ae60; } /* Green */
+        .button-add { -fx-background-color: #3498db; } /* Blue */
+        .button-save { -fx-background-color: #f39c12; -fx-text-fill: #333; } /* Orange/Yellow */
+        .button-update { -fx-background-color: #2980b9; } /* Darker Blue */
+        .button-delete { -fx-background-color: #e74c3c; } /* Red */
 
-    <HBox alignment="CENTER" spacing="15.0">
-        <Button fx:id="btnFirst" minWidth="80.0" onAction="#handleFirst" text="&lt;&lt; First" />
-        <Button fx:id="btnPrevious" minWidth="80.0" onAction="#handlePrevious" text="&lt; Previous" />
-        <Button fx:id="btnNext" minWidth="80.0" onAction="#handleNext" text="Next &gt;" />
-        <Button fx:id="btnLast" minWidth="80.0" onAction="#handleLast" text="Last &gt;&gt;" />
-    </HBox>
+        /* Navigation Button Styles */
+        .button-nav {
+        -fx-background-color: #7f8c8d; /* Grey */
+        }
+        .button-nav:hover {
+        -fx-background-color: #95a5a6;
+        }
 
-    <Label fx:id="lblStatus" minHeight="20.0" text="Ready." wrapText="true">
-        <font>
-            <Font name="System Italic" size="12.0" />
-        </font>
-    </Label>
+        .status-label {
+        -fx-font-style: italic;
+        -fx-text-fill: #555;
+        -fx-padding: 5;
+        -fx-border-color: #ccc;
+        -fx-border-width: 0 0 1 0; /* Bottom border */
+        }
+    </style>
+
+    <VBox alignment="TOP_CENTER" spacing="15.0" styleClass="root-vbox">
+        <Label styleClass="label-heading" text="Flight Details Management (CRUD)">
+            <VBox.margin>
+                <Insets bottom="10.0" top="10.0" />
+            </VBox.margin>
+        </Label>
+
+        <GridPane hgap="15.0" vgap="12.0" alignment="CENTER" maxWidth="500.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="150.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="350.0" />
+            </columnConstraints>
+            <!-- Data Entry Fields -->
+            <Label text="Flight Code:" />
+            <TextField fx:id="txtFlightCode" editable="false" promptText="Auto-Generated" styleClass="text-field" GridPane.columnIndex="1" />
+
+            <Label text="Flight Name:" GridPane.rowIndex="1" />
+            <TextField fx:id="txtFlightName" promptText="e.g., Indigo 6E 234" styleClass="text-field" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+            <Label text="Route (Source - Dest):" GridPane.rowIndex="2" />
+            <TextField fx:id="txtRoute" promptText="e.g., Delhi to Gauhati" styleClass="text-field" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+            <Label text="Departure Time (HH:MM:SS):" GridPane.rowIndex="3" />
+            <TextField fx:id="txtDepartureTime" promptText="e.g., 08:30:00" styleClass="text-field" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+            <Label text="Arrival Time (HH:MM:SS):" GridPane.rowIndex="4" />
+            <TextField fx:id="txtArrivalTime" promptText="e.g., 10:45:00" styleClass="text-field" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+            <Label text="Total Economy Seats:" GridPane.rowIndex="5" />
+            <TextField fx:id="txtEcoSeats" promptText="e.g., 180" styleClass="text-field" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+            <Label text="Total Executive Seats:" GridPane.rowIndex="6" />
+            <TextField fx:id="txtExeSeats" promptText="e.g., 20" styleClass="text-field" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+        </GridPane>
+
+        <!-- CRUD Buttons -->
+        <HBox alignment="CENTER" spacing="15.0" VBox.vgrow="NEVER">
+            <VBox.margin>
+                <Insets top="10.0" />
+            </VBox.margin>
+            <Button fx:id="btnNew" minWidth="80.0" onAction="#handleNew" styleClass="button, button-new" text="New" />
+            <Button fx:id="btnAdd" minWidth="80.0" onAction="#handleAdd" styleClass="button, button-add" text="Add" />
+            <Button fx:id="btnSave" minWidth="80.0" onAction="#handleSave" styleClass="button, button-save" text="Save" />
+            <Button fx:id="btnUpdate" minWidth="80.0" onAction="#handleUpdate" styleClass="button, button-update" text="Update" />
+            <Button fx:id="btnDelete" minWidth="80.0" onAction="#handleDelete" styleClass="button, button-delete" text="Delete" />
+        </HBox>
+
+        <!-- Navigation Buttons -->
+        <HBox alignment="CENTER" spacing="15.0" VBox.vgrow="NEVER">
+            <VBox.margin>
+                <Insets bottom="10.0" top="10.0" />
+            </VBox.margin>
+            <Button fx:id="btnFirst" minWidth="80.0" onAction="#handleFirst" styleClass="button, button-nav" text="« First" />
+            <Button fx:id="btnPrevious" minWidth="80.0" onAction="#handlePrevious" styleClass="button, button-nav" text="‹ Prev" />
+            <Region HBox.hgrow="ALWAYS" minWidth="20" maxWidth="50" />
+            <Button fx:id="btnNext" minWidth="80.0" onAction="#handleNext" styleClass="button, button-nav" text="Next ›" />
+            <Button fx:id="btnLast" minWidth="80.0" onAction="#handleLast" styleClass="button, button-nav" text="Last »" />
+        </HBox>
+
+        <Label fx:id="lblStatus" minHeight="20.0" styleClass="status-label" text="Ready." wrapText="true">
+            <font>
+                <Font name="System Italic" size="12.0" />
+            </font>
+        </Label>
+    </VBox>
 </VBox>
+

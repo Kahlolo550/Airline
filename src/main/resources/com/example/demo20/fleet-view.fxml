@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import java.lang.String?>
+<?import javafx.scene.effect.DropShadow?>
+
+<BorderPane stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.demo20.FleetController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <center>
+        <VBox styleClass="vbox" spacing="10" alignment="TOP_CENTER">
+            <effect>
+                <DropShadow />
+            </effect>
+            <Label text="Fleet Information Management" styleClass="title-label"/>
+
+            <GridPane hgap="10" vgap="10" alignment="CENTER_LEFT">
+                <columnConstraints>
+                    <ColumnConstraints prefWidth="150" hgrow="NEVER"/>
+                    <ColumnConstraints prefWidth="250" hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Aircraft Model (PK):" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <TextField fx:id="txtAircraftModel" promptText="e.g., Boeing 737 or A320" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                <Label text="Club/Premium Capacity:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <TextField fx:id="txtClubCapacity" promptText="Enter number of Premium seats" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                <Label text="Economic Capacity:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <TextField fx:id="txtEcoCapacity" promptText="Enter number of Economy seats" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                <Label text="Engine Type:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                <TextField fx:id="txtEngineType" promptText="e.g., Turbofan" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                <Label text="Cruise Speed (kph/mach):" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                <TextField fx:id="txtCruiseSpeed" promptText="e.g., 900 kph or Mach 0.8" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+                <Label text="Length of Aircraft (m):" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                <TextField fx:id="txtAirLength" promptText="Enter length in meters (e.g., 38.0)" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+                <Label text="Wing Span (m):" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                <TextField fx:id="txtWingSpan" promptText="Enter span in meters (e.g., 35.8)" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+            </GridPane>
+
+            <HBox spacing="10" alignment="CENTER">
+                <Button fx:id="btnFirst" text="&lt;&lt; First" onAction="#handleFirst"/>
+                <Button fx:id="btnPrevious" text="&lt; Previous" onAction="#handlePrevious"/>
+                <Button fx:id="btnNext" text="Next &gt;" onAction="#handleNext"/>
+                <Button fx:id="btnLast" text="Last &gt;&gt;" onAction="#handleLast"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER" style="-fx-padding: 10 0 0 0;">
+                <Button fx:id="btnNew" text="New" onAction="#handleNew"/>
+                <Button fx:id="btnAdd" text="Add" onAction="#handleAdd" disable="true"/>
+                <Button fx:id="btnSave" text="Save (Edit)" onAction="#handleSave"/>
+                <Button fx:id="btnUpdate" text="Update" onAction="#handleUpdate" disable="true"/>
+                <Button fx:id="btnDelete" text="Delete" onAction="#handleDelete" styleClass="button-delete"/>
+            </HBox>
+
+        </VBox>
+    </center>
+
+    <bottom>
+        <VBox alignment="CENTER">
+            <Label fx:id="lblStatus" text="Ready" styleClass="status-label"/>
+        </VBox>
+    </bottom>
+</BorderPane>

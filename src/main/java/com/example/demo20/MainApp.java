@@ -21,8 +21,8 @@ public class MainApp extends Application {
         FXMLLoader fxmlLoader = new FXMLLoader(MainApp.class.getResource("main-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 1000, 750);
 
-        // Load CSS (Assuming style.css exists)
-        String css = MainApp.class.getResource("style.css").toExternalForm();
+        // Load CSS (Assuming styles.css exists)
+        String css = MainApp.class.getResource("styles.css").toExternalForm();
         scene.getStylesheets().add(css);
 
         primaryStage.setTitle("Airline Reservation System ");
